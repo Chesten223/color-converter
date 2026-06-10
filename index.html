@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Converter — HEX RGB HSL HWB LAB OKLCH</title>
+<meta name="description" content="Convert colors between HEX, RGB, HSL, HWB, LAB, and OKLCH formats. Live preview, shade generator, palette suggestions, and CSS/Tailwind export.">
+<meta property="og:title" content="Color Converter — HEX RGB HSL HWB LAB OKLCH">
+<meta property="og:description" content="Convert colors between HEX, RGB, HSL, HWB, LAB, and OKLCH formats with live preview and palette export.">
+<meta property="og:type" content="website">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;color:#e5e7eb;font-family:system-ui,-apple-system,sans-serif;min-height:100vh;padding:24px 16px 48px}
+.container{max-width:960px;margin:0 auto}
+h1{font-size:1.5rem;font-weight:700;margin-bottom:4px;color:#fff}
+.subtitle{color:#9ca3af;font-size:.875rem;margin-bottom:20px}
+.swatch-wrap{border-radius:12px;overflow:hidden;margin-bottom:20px;border:1px solid #1f2937}
+.swatch{height:120px;transition:background .15s}
+.swatch-info{background:#111827;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.swatch-info span{font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.85rem;color:#e5e7eb;word-break:break-all}
+.input-row{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.color-input{flex:1;min-width:200px;background:#111827;border:1px solid #1f2937;border-radius:8px;padding:10px 14px;color:#e5e7eb;font-size:1rem;font-family:inherit;outline:none;transition:border-color .15s}
+.color-input:focus{border-color:#22c55e}
+.color-input::placeholder{color:#6b7280}
+input[type=color]{width:48px;height:42px;border:1px solid #1f2937;border-radius:8px;cursor:pointer;background:#111827;padding:2px}
+input[type=color]::-webkit-color-swatch-wrapper{padding:2px}
+input[type=color]::-webkit-color-swatch{border-radius:5px;border:none}
+.alpha-row{display:flex;align-items:center;gap:12px;margin-bottom:24px;background:#111827;padding:12px 16px;border-radius:8px;border:1px solid #1f2937}
+.alpha-row label{font-size:.85rem;color:#9ca3af;white-space:nowrap}
+.alpha-row input[type=range]{flex:1;accent-color:#22c55e;cursor:pointer}
+.alpha-val{font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.85rem;min-width:40px;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-bottom:28px}
+.card{background:#111827;border:1px solid #1f2937;border-radius:10px;padding:14px 16px;position:relative}
+.card-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#22c55e;font-weight:600;margin-bottom:6px}
+.card-value{font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.9rem;color:#e5e7eb;word-break:break-all;padding-right:32px}
+.copy-btn{position:absolute;top:12px;right:12px;background:#1f2937;border:1px solid #374151;border-radius:6px;color:#9ca3af;padding:4px 10px;font-size:.7rem;cursor:pointer;transition:all .15s}
+.copy-btn:hover{background:#22c55e;color:#0a0a0a;border-color:#22c55e}
+.copy-btn.copied{background:#22c55e;color:#0a0a0a;border-color:#22c55e}
+.section-title{font-size:1rem;font-weight:600;color:#e5e7eb;margin-bottom:12px}
+.shades{display:flex;gap:6px;margin-bottom:28px;flex-wrap:wrap}
+.shade-swatch{width:60px;height:60px;border-radius:8px;border:1px solid #1f2937;cursor:pointer;position:relative;transition:transform .1s}
+.shade-swatch:hover{transform:scale(1.1);z-index:1}
+.shade-swatch .shade-label{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:.6rem;color:#9ca3af;white-space:nowrap;font-family:'SF Mono',Monaco,Consolas,monospace}
+.harmony-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:28px}
+.harmony-card{background:#111827;border:1px solid #1f2937;border-radius:10px;padding:14px}
+.harmony-card-title{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#22c55e;font-weight:600;margin-bottom:10px}
+.harmony-colors{display:flex;gap:6px;flex-wrap:wrap}
+.harmony-chip{width:36px;height:36px;border-radius:6px;cursor:pointer;border:1px solid #1f2937;transition:transform .1s;position:relative}
+.harmony-chip:hover{transform:scale(1.15);z-index:1}
+.export-section{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.btn{background:#111827;border:1px solid #1f2937;border-radius:8px;color:#e5e7eb;padding:10px 18px;font-size:.85rem;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn:hover{border-color:#22c55e;color:#22c55e}
+.export-output{background:#111827;border:1px solid #1f2937;border-radius:8px;padding:14px;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:.8rem;color:#9ca3af;white-space:pre-wrap;word-break:break-all;margin-top:10px;max-height:240px;overflow-y:auto;display:none;position:relative}
+.export-output.visible{display:block}
+.export-output .copy-btn{top:8px;right:8px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#22c55e;color:#0a0a0a;padding:8px 20px;border-radius:8px;font-size:.85rem;font-weight:600;opacity:0;transition:all .3s;z-index:999;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.shades-wrap{margin-bottom:32px}
+.shades-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Color Converter</h1>
+  <p class="subtitle">Convert between HEX, RGB, HSL, HWB, LAB, OKLCH — with shades, harmonies &amp; export</p>
+
+  <div class="swatch-wrap">
+    <div class="swatch" id="mainSwatch"></div>
+    <div class="swatch-info">
+      <span id="swatchHex">#22c55e</span>
+      <button class="copy-btn" onclick="copyText(document.getElementById('swatchHex').textContent,this)">Copy</button>
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input class="color-input" id="colorInput" type="text" placeholder="Type #ff0000, rgb(255,0,0), hsl(0,100%,50%), hwb(0 0% 0%)…" spellcheck="false" autocomplete="off">
+    <input type="color" id="colorPicker" value="#22c55e">
+  </div>
+
+  <div class="alpha-row">
+    <label>Alpha</label>
+    <input type="range" id="alphaSlider" min="0" max="100" value="100">
+    <span class="alpha-val" id="alphaVal">100%</span>
+  </div>
+
+  <div class="cards" id="formatCards"></div>
+
+  <div class="shades-wrap">
+    <div class="section-title">Shades</div>
+    <div class="shades-row" id="shadesRow"></div>
+  </div>
+
+  <div>
+    <div class="section-title">Color Harmonies</div>
+    <div class="harmony-grid" id="harmonyGrid"></div>
+  </div>
+
+  <div style="margin-bottom:20px">
+    <div class="section-title">Export Palette</div>
+    <div class="export-section">
+      <button class="btn" onclick="exportCSS()">Export CSS Variables</button>
+      <button class="btn" onclick="exportTailwind()">Export Tailwind Config</button>
+    </div>
+    <div class="export-output" id="exportOutput"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied!</div>
+
+<script>
+// ─── Color math ──────────────────────────────────────────────
+const D65 = [0.3127/0.3290, 1.0, (1.0-0.3127-0.3290)/0.3290]; // D65 white point normalized
+
+function clamp(v,lo,hi){return Math.min(hi,Math.max(lo,v))}
+
+function hexToRgb(hex){
+  hex=hex.replace(/^#/,'');
+  if(hex.length===3)hex=hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2];
+  if(hex.length===8){const a=parseInt(hex.slice(6,8),16)/255;hex=hex.slice(0,6);const[r,g,b]=hexToRgb(hex);return[r,g,b,a]}
+  const n=parseInt(hex,16);
+  return[(n>>16)&255,(n>>8)&255,n&255]
+}
+
+function rgbToHex(r,g,b){
+  return '#'+[r,g,b].map(c=>clamp(Math.round(c),0,255).toString(16).padStart(2,'0')).join('')
+}
+
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+  let h=0,s=0,l=(max+min)/2;
+  if(d!==0){
+    s=l>0.5?d/(2-max-min):d/(max+min);
+    if(max===r)h=((g-b)/d+(g<b?6:0))/6;
+    else if(max===g)h=((b-r)/d+2)/6;
+    else h=((r-g)/d+4)/6;
+  }
+  return[h*360,s*100,l*100]
+}
+
+function hslToRgb(h,s,l){
+  h/=360;s/=100;l/=100;
+  if(s===0){const v=Math.round(l*255);return[v,v,v]}
+  const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p};
+  const q=l<0.5?l*(1+s):l+s-l*s,p=2*l-q;
+  return[Math.round(hue2rgb(p,q,h+1/3)*255),Math.round(hue2rgb(p,q,h)*255),Math.round(hue2rgb(p,q,h-1/3)*255)]
+}
+
+function rgbToHwb(r,g,b){
+  const[h,s,l]=rgbToHsl(r,g,b);
+  const w=Math.min(r,g,b)/255*100;
+  const bk=(1-Math.max(r,g,b)/255)*100;
+  return[h,w,bk]
+}
+
+function hwbToRgb(h,w,b){
+  w/=100;b/=100;
+  if(w+b>=1){const v=Math.round(w/(w+b)*255);return[v,v,v]}
+  const[r,g,b2]=hslToRgb(h,100,50);
+  const f=c=>Math.round((c/255)*(1-w-b)+w)*255/255*255|0;
+  // proper HWB blend
+  return[
+    Math.round((r/255*(1-w-b)+w)*255),
+    Math.round((g/255*(1-w-b)+w)*255),
+    Math.round((b2/255*(1-w-b)+w)*255)
+  ]
+}
+
+// Linear RGB
+function srgbToLinear(c){c/=255;return c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4)}
+function linearToSrgb(c){return c<=0.0031308?12.92*c:1.055*Math.pow(c,1/2.4)-0.055}
+
+function rgbToLab(r,g,b){
+  // sRGB -> linear RGB
+  let lr=srgbToLinear(r),lg=srgbToLinear(g),lb=srgbToLinear(b);
+  // linear RGB -> XYZ (D65)
+  let x=0.4124564*lr+0.3575761*lg+0.1804375*lb;
+  let y=0.2126729*lr+0.7151522*lg+0.0721750*lb;
+  let z=0.0193339*lr+0.1191920*lg+0.9503041*lb;
+  // XYZ -> Lab
+  const xn=0.95047,yn=1.0,zn=1.08883;
+  const eps=216/24389,kappa=24389/27;
+  function f(t){return t>eps?Math.cbrt(t):(kappa*t+16)/116}
+  x=f(x/xn);y=f(y/yn);z=f(z/zn);
+  return[116*y-16,500*(x-y),200*(y-z)]
+}
+
+function labToRgb(L,a,bB){
+  const xn=0.95047,yn=1.0,zn=1.08883;
+  const eps=216/24389,kappa=24389/27;
+  function finv(t){const t3=t*t*t;return t3>eps?t3:(116*t-16)/kappa}
+  const fy=(L+16)/116;
+  const fx=a/500+fy;
+  const fz=fy-bB/200;
+  let x=finv(fx)*xn,y=finv(fy)*yn,z=finv(fz)*zn;
+  // XYZ -> linear sRGB
+  let lr= 3.2404542*x -1.5371385*y -0.4985314*z;
+  let lg=-0.9692660*x +1.8760108*y +0.0415560*z;
+  let lb= 0.0556434*x -0.2040259*y +1.0572252*z;
+  // gamma
+  return[
+    clamp(Math.round(linearToSrgb(lr)*255),0,255),
+    clamp(Math.round(linearToSrgb(lg)*255),0,255),
+    clamp(Math.round(linearToSrgb(lb)*255),0,255)
+  ]
+}
+
+// OKLab / OKLCH
+function rgbToOklch(r,g,b){
+  let lr=srgbToLinear(r),lg=srgbToLinear(g),lb=srgbToLinear(b);
+  let l=0.4122214708*lr+0.5363325363*lg+0.0514459929*lb;
+  let m=0.2119034982*lr+0.6806995451*lg+0.1073969566*lb;
+  let s=0.0883024619*lr+0.2817188376*lg+0.6299787005*lb;
+  l=Math.cbrt(l);m=Math.cbrt(m);s=Math.cbrt(s);
+  let L=0.2104542553*l+0.7936177850*m-0.0040720468*s;
+  let a2=1.9779984951*l-2.4285922050*m+0.4505937099*s;
+  let b2=0.0259040371*l+0.7827717662*m-0.8086757660*s;
+  let C=Math.sqrt(a2*a2+b2*b2);
+  let H=Math.atan2(b2,a2)*180/Math.PI;
+  if(H<0)H+=360;
+  return[L,H,C]
+}
+
+function oklchToRgb(L,H,C){
+  let a2=C*Math.cos(H*Math.PI/180);
+  let b2=C*Math.sin(H*Math.PI/180);
+  let l=L+0.3963377774*a2+0.2158037573*b2;
+  let m=L-0.1055613458*a2-0.0638541728*b2;
+  let s=L-0.0894841775*a2-1.2914855480*b2;
+  l=l*l*l;m=m*m*m;s=s*s*s;
+  let lr=+4.0767416621*l-3.3077115913*m+0.2309699292*s;
+  let lg=-1.2684380046*l+2.6097574011*m-0.3413193965*s;
+  let lb=-0.0041960863*l-0.7034186147*m+1.7076147010*s;
+  return[
+    clamp(Math.round(linearToSrgb(lr)*255),0,255),
+    clamp(Math.round(linearToSrgb(lg)*255),0,255),
+    clamp(Math.round(linearToSrgb(lb)*255),0,255)
+  ]
+}
+
+// ─── Parse input ─────────────────────────────────────────────
+function parseInput(str){
+  str=str.trim().toLowerCase();
+  // HEX
+  if(/^#?[0-9a-f]{3,8}$/i.test(str)){
+    let h=str.replace(/^#/,'');
+    if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    return{type:'hex',value:hexToRgb(h)}
+  }
+  // rgb/rgba
+  let m=str.match(/^rgba?\(\s*([\d.]+%?)\s*[,\s]\s*([\d.]+%?)\s*[,\s]\s*([\d.]+%?)\s*(?:[,\s]\s*([\d.]+))?\s*\)$/);
+  if(m){
+    const p=i=>m[i]?m[i].endsWith('%')?parseFloat(m[i])/100*255:parseFloat(m[i]):null;
+    return{type:'rgb',value:[p(1),p(2),p(3),m[4]!=null?parseFloat(m[4]):null]}
+  }
+  // hsl/hsla
+  m=str.match(/^hsla?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+%?)\s*[,\s]\s*([\d.]+%?)\s*(?:[,\s]\s*([\d.]+))?\s*\)$/);
+  if(m){
+    const h=parseFloat(m[1])%360;
+    const s=m[2].endsWith('%')?parseFloat(m[2]):parseFloat(m[2]);
+    const l=m[3].endsWith('%')?parseFloat(m[3]):parseFloat(m[3]);
+    const[r,g,b]=hslToRgb(h,s,l);
+    return{type:'hsl',value:[r,g,b,m[4]!=null?parseFloat(m[4]):null]}
+  }
+  // hwb
+  m=str.match(/^hwb\s*\(\s*([\d.]+)\s+([\d.]+%?)\s+([\d.]+%?)\s*(?:\/\s*([\d.]+%?))?\s*\)$/);
+  if(m){
+    const h=parseFloat(m[1])%360;
+    const w=m[2].endsWith('%')?parseFloat(m[2]):parseFloat(m[2]);
+    const bk=m[3].endsWith('%')?parseFloat(m[3]):parseFloat(m[3]);
+    const[r,g,b]=hwbToRgb(h,w,bk);
+    return{type:'hwb',value:[r,g,b,m[4]!=null?parseFloat(m[4])/100:null]}
+  }
+  // oklch
+  m=str.match(/^oklch\s*\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+%?))?\s*\)$/);
+  if(m){
+    const L=m[1].endsWith('%')?parseFloat(m[1])/100:parseFloat(m[1]);
+    const C=parseFloat(m[2]);
+    const H=parseFloat(m[3]);
+    const[r,g,b]=oklchToRgb(L,H,C);
+    return{type:'oklch',value:[r,g,b,m[4]!=null?(m[4].endsWith('%')?parseFloat(m[4])/100:parseFloat(m[4])):null]}
+  }
+  // Named colors (common set)
+  const named={red:[255,0,0],green:[0,128,0],blue:[0,0,255],white:[255,255,255],black:[0,0,0],yellow:[255,255,0],cyan:[0,255,255],magenta:[255,0,255],orange:[255,165,0],purple:[128,0,128],pink:[255,192,203],lime:[0,255,0],teal:[0,128,128],navy:[0,0,128],coral:[255,127,80],salmon:[250,128,114],tomato:[255,99,71],gold:[255,215,0],silver:[192,192,192],gray:[128,128,128],grey:[128,128,128],maroon:[128,0,0],olive:[128,128,0],aqua:[0,255,255],fuchsia:[255,0,255],indigo:[75,0,130],violet:[238,130,238],crimson:[220,20,60],turquoise:[64,224,208],chocolate:[210,105,30],sienna:[160,82,45],peru:[205,133,63],tan:[210,180,140],khaki:[240,230,140],ivory:[255,255,240],beige:[245,245,220],linen:[250,240,230]};
+  if(named[str])return{type:'named',value:[...named[str]]};
+  return null
+}
+
+// ─── State ───────────────────────────────────────────────────
+let currentRGB=[34,197,94]; // #22c55e
+let alpha=1;
+
+function updateAll(source){
+  const[r,g,b]=currentRGB;
+  const hex=rgbToHex(r,g,b);
+  const[h,s,l]=rgbToHsl(r,g,b);
+  const[hw,hwbW,hwbB]=rgbToHwb(r,g,b);
+  const[L,la,lb]=rgbToLab(r,g,b);
+  const[oL,oH,oC]=rgbToOklch(r,g,b);
+
+  // Swatch
+  const swatchEl=document.getElementById('mainSwatch');
+  swatchEl.style.background=alpha<1?`rgba(${r},${g},${b},${alpha})`:hex;
+  document.getElementById('swatchHex').textContent=alpha<1?hex+Math.round(alpha*255).toString(16).padStart(2,'0'):hex;
+
+  // Picker sync
+  if(source!=='picker')document.getElementById('colorPicker').value=hex;
+
+  // Input sync
+  if(source!=='input')document.getElementById('colorInput').value=hex;
+
+  // Format cards
+  const cards=[
+    {label:'HEX',value:alpha<1?hex+Math.round(alpha*255).toString(16).padStart(2,'0'):hex},
+    {label:'RGB',value:alpha<1?`rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`:`rgb(${r}, ${g}, ${b})`},
+    {label:'HSL',value:alpha<1?`hsla(${Math.round(h)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%, ${alpha.toFixed(2)})`:`hsl(${Math.round(h)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%)`},
+    {label:'HWB',value:alpha<1?`hwb(${Math.round(hw)} ${hwbW.toFixed(1)}% ${hwbB.toFixed(1)}% / ${alpha.toFixed(2)})`:`hwb(${Math.round(hw)} ${hwbW.toFixed(1)}% ${hwbB.toFixed(1)}%)`},
+    {label:'LAB',value:`lab(${L.toFixed(2)} ${la.toFixed(2)} ${lb.toFixed(2)})`},
+    {label:'OKLCH',value:alpha<1?`oklch(${oL.toFixed(4)} ${oC.toFixed(4)} ${oH.toFixed(2)} / ${alpha.toFixed(2)})`:`oklch(${oL.toFixed(4)} ${oC.toFixed(4)} ${oH.toFixed(2)})`}
+  ];
+
+  const cardsEl=document.getElementById('formatCards');
+  // Only rebuild if needed
+  if(cardsEl.children.length!==cards.length||cardsEl.dataset.built!=='1'){
+    cardsEl.innerHTML='';
+    cardsEl.dataset.built='1';
+    cards.forEach((_,i)=>{
+      const div=document.createElement('div');
+      div.className='card';
+      div.innerHTML=`<div class="card-label"></div><div class="card-value"></div><button class="copy-btn">Copy</button>`;
+      cardsEl.appendChild(div);
+    });
+  }
+  [...cardsEl.children].forEach((div,i)=>{
+    div.querySelector('.card-label').textContent=cards[i].label;
+    div.querySelector('.card-value').textContent=cards[i].value;
+    div.querySelector('.copy-btn').onclick=()=>copyText(cards[i].value,div.querySelector('.copy-btn'));
+  });
+
+  // Shades
+  renderShades(r,g,b);
+  // Harmonies
+  renderHarmonies(h,s,l);
+}
+
+function renderShades(r,g,b){
+  const row=document.getElementById('shadesRow');
+  row.innerHTML='';
+  const[h,s]=rgbToHsl(r,g,b);
+  for(let i=1;i<=9;i++){
+    const lightness=95-i*10;
+    const[sr,sg,sb]=hslToRgb(h,s,lightness);
+    const hex=rgbToHex(sr,sg,sb);
+    const el=document.createElement('div');
+    el.className='shade-swatch';
+    el.style.background=hex;
+    el.title=hex;
+    el.innerHTML=`<span class="shade-label">${lightness}%</span>`;
+    el.onclick=()=>{currentRGB=[sr,sg,sb];updateAll('shade')};
+    row.appendChild(el);
+  }
+}
+
+function shiftHue(h,deg){
+  return(h+deg+360)%360
+}
+
+function renderHarmonies(h,s,l){
+  const grid=document.getElementById('harmonyGrid');
+  grid.innerHTML='';
+  const harmonies=[
+    {name:'Complementary',hues:[0,180]},
+    {name:'Analogous',hues:[-30,-15,0,15,30]},
+    {name:'Triadic',hues:[0,120,240]},
+    {name:'Split Complementary',hues:[0,150,210]}
+  ];
+  harmonies.forEach(({name,hues})=>{
+    const card=document.createElement('div');
+    card.className='harmony-card';
+    card.innerHTML=`<div class="harmony-card-title">${name}</div><div class="harmony-colors"></div>`;
+    const colors=card.querySelector('.harmony-colors');
+    hues.forEach(offset=>{
+      const nh=shiftHue(h,offset);
+      const[r,g,b]=hslToRgb(nh,s,l);
+      const hex=rgbToHex(r,g,b);
+      const chip=document.createElement('div');
+      chip.className='harmony-chip';
+      chip.style.background=hex;
+      chip.title=hex;
+      chip.onclick=()=>{currentRGB=[r,g,b];updateAll('harmony')};
+      colors.appendChild(chip);
+    });
+    grid.appendChild(card);
+  });
+}
+
+// ─── Export ──────────────────────────────────────────────────
+function exportCSS(){
+  const[r,g,b]=currentRGB;
+  const hex=rgbToHex(r,g,b);
+  const[h,s,l]=rgbToHsl(r,g,b);
+  const lines=[`:root {`];
+  lines.push(`  --color-primary: ${hex};`);
+  lines.push(`  --color-primary-rgb: ${r}, ${g}, ${b};`);
+  lines.push(`  --color-primary-hsl: ${Math.round(h)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%;`);
+  // shades
+  for(let i=1;i<=9;i++){
+    const lightness=95-i*10;
+    const[sr,sg,sb]=hslToRgb(h,s,lightness);
+    lines.push(`  --color-primary-${lightness}: ${rgbToHex(sr,sg,sb)};`);
+  }
+  lines.push(`}`);
+  showExport(lines.join('\n'))
+}
+
+function exportTailwind(){
+  const[r,g,b]=currentRGB;
+  const[h,s,l]=rgbToHsl(r,g,b);
+  const lines=[`// tailwind.config.js`];
+  lines.push(`module.exports = {`);
+  lines.push(`  theme: {`);
+  lines.push(`    extend: {`);
+  lines.push(`      colors: {`);
+  lines.push(`        primary: {`);
+  for(let i=1;i<=9;i++){
+    const lightness=95-i*10;
+    const[sr,sg,sb]=hslToRgb(h,s,lightness);
+    const comma=i<9?',':'';
+    lines.push(`          ${lightness}: '${rgbToHex(sr,sg,sb)}'${comma}`);
+  }
+  lines.push(`        }`);
+  lines.push(`      }`);
+  lines.push(`    }`);
+  lines.push(`  }`);
+  lines.push(`}`);
+  showExport(lines.join('\n'))
+}
+
+function showExport(text){
+  const el=document.getElementById('exportOutput');
+  el.textContent=text;
+  el.classList.add('visible');
+}
+
+// ─── Copy ────────────────────────────────────────────────────
+function copyText(text,btn){
+  navigator.clipboard.writeText(text).then(()=>{
+    if(btn){btn.textContent='Copied!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('copied')},1200)}
+    showToast('Copied!');
+  }).catch(()=>{
+    // fallback
+    const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);
+    showToast('Copied!');
+  })
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),1500)
+}
+
+// ─── Events ──────────────────────────────────────────────────
+document.getElementById('colorInput').addEventListener('input',e=>{
+  const parsed=parseInput(e.target.value);
+  if(parsed){
+    currentRGB=[parsed.value[0],parsed.value[1],parsed.value[2]];
+    if(parsed.value[3]!=null){alpha=parsed.value[3];document.getElementById('alphaSlider').value=Math.round(alpha*100);document.getElementById('alphaVal').textContent=Math.round(alpha*100)+'%'}
+    updateAll('input')
+  }
+});
+
+document.getElementById('colorPicker').addEventListener('input',e=>{
+  currentRGB=hexToRgb(e.target.value);
+  alpha=1;
+  document.getElementById('alphaSlider').value=100;
+  document.getElementById('alphaVal').textContent='100%';
+  updateAll('picker')
+});
+
+document.getElementById('alphaSlider').addEventListener('input',e=>{
+  alpha=parseInt(e.target.value)/100;
+  document.getElementById('alphaVal').textContent=e.target.value+'%';
+  updateAll('alpha')
+});
+
+// ─── Init ────────────────────────────────────────────────────
+updateAll('init');
+</script>
+</body>
+</html>
